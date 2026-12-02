@@ -1,8 +1,8 @@
 :root { color-scheme: light dark; --paper: #f7f7f8; --ink: #19191b; --muted: #57575d; --line: #d9d9dd; }
 * { box-sizing: border-box }
-body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.65 "PingFang SC", system-ui, sans-serif }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.65 system-ui, sans-serif }
 main { width: min(54rem, calc(100% - 2.5rem)); margin: clamp(1.5rem, 6vw, 5rem) auto }
-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; font: bold 1.3rem "Songti SC", serif; letter-spacing: .1em }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; font-weight: bold; font-size: 1.3rem }
 .contact { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem; margin-block: 2rem; padding: clamp(1.5rem, 5vw, 3.5rem); background: linear-gradient(130deg, #262629, #101011); color: white; border-radius: 1.5rem }
 header a { color: var(--muted); font: 500 .9rem/1.5 system-ui, sans-serif; letter-spacing: normal }
 .actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center }
@@ -14,9 +14,10 @@ a { color: inherit; text-underline-offset: .2em }
   background-size: 65% 32%; background-position: center 30%; background-repeat: no-repeat;
   box-shadow: -5px 5px 0 #bbbcb9, -10px 10px 0 #797a79;
 }
-footer { margin-top: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--line); color: var(--muted) }
+#privacy { border-top: 1px solid var(--line); padding-top: 1.5rem }
+#privacy p { margin-top: 1rem; color: var(--muted) }
 h1, h2, p { margin: 0 }
-h1 { font: bold clamp(2.6rem, 6vw, 4.3rem)/1.2 "Songti SC", "Noto Serif CJK SC", serif; letter-spacing: -.045em }
+h1 { font-size: clamp(2.6rem, 6vw, 4.3rem); line-height: 1.2 }
 .contact p { margin: 1rem 0 1.6rem; color: #d7d7da }
 .contact img { width: clamp(8rem, 20vw, 13rem); height: auto; mix-blend-mode: screen }
 .actions a { display: inline-block; padding: .7em 1.15em; border-radius: .85rem; background: white; color: #1b1b1d; text-decoration: none; font-weight: 600; overflow-wrap: anywhere }

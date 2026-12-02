@@ -1,58 +1,22 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>喵阅技术支持</title>
-<style>
-  :root { color-scheme: light dark; --paper: #f7f7f8; --ink: #19191b; --muted: #57575d; --line: #d9d9dd; }
-  * { box-sizing: border-box }
-  body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.65 "PingFang SC", system-ui, sans-serif }
-  main { width: min(54rem, calc(100% - 2.5rem)); margin: clamp(1.5rem, 6vw, 5rem) auto }
-  header { border-bottom: 1px solid var(--line); padding-bottom: 1rem; font: bold 1.3rem "Songti SC", serif; letter-spacing: .1em }
-  .contact { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem; margin-block: 2rem; padding: clamp(1.5rem, 5vw, 3.5rem); background: linear-gradient(130deg, #262629, #101011); color: white; border-radius: 1.5rem }
-  h1, h2, p { margin: 0 }
-  h1 { font: bold clamp(2.6rem, 6vw, 4.3rem)/1.2 "Songti SC", "Noto Serif CJK SC", serif; letter-spacing: -.045em }
-  .contact p { margin: 1rem 0 1.6rem; color: #d7d7da }
-  .contact img { width: clamp(8rem, 20vw, 13rem); height: auto; mix-blend-mode: screen }
-  a { display: inline-block; padding: .7em 1.15em; border-radius: .85rem; background: white; color: #1b1b1d; text-decoration: none; font-weight: 600; overflow-wrap: anywhere }
-  a:hover { text-decoration: underline }
-  a:focus-visible { outline: 3px solid white; outline-offset: 4px }
-  section { padding: .75rem clamp(.25rem, 3vw, 2rem) }
-  h2 { font-size: 1.25rem }
-  dl { margin: 1rem 0 }
-  dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line) }
-  dt { font-weight: 650 }
-  dd { margin: 0; color: var(--muted) }
-  @media (max-width: 37rem) {
-    .contact { position: relative; display: block }
-    .contact img { position: absolute; top: .6rem; right: 1.1rem; width: 4.4rem }
-    h1 { padding-right: 3.1rem; font-size: 2.2rem }
-    dl div { grid-template-columns: 1fr; gap: .2rem }
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper: #171719; --ink: #f5f5f6; --muted: #bdbdc2; --line: #414145 }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DavidLabWorks 技术支持</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif }
+    main { max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem }
+    li { margin-block: 1rem }
+  </style>
 </head>
 <body>
-<main>
-  <header>喵阅</header>
-  <div class="contact">
-    <div>
-      <h1>技术支持</h1>
-      <p>使用中遇到问题，或有想要的功能？欢迎给我们写信。</p>
-      <a href="mailto:ruobin521@gmail.com">ruobin521@gmail.com&nbsp; ↗</a>
-    </div>
-    <img src="images/support-mascot.png" width="420" height="420" alt="">
-  </div>
-  <section>
-    <h2>报告问题时，请附上</h2>
-    <dl>
-      <div><dt>操作步骤</dt><dd>你在哪个页面、做了什么，以及随后发生了什么。</dd></div>
-      <div><dt>版本信息</dt><dd>在「设置 → 关于」查看喵阅和 iOS 版本。</dd></div>
-    </dl>
-  </section>
-</main>
+  <main>
+    <h1>DavidLabWorks 技术支持</h1>
+    <ul>
+      <li><a href="./miao-reader/">喵阅技术支持</a></li>
+      <li><a href="./leafdesk/">LeafDesk 技术支持</a></li>
+    </ul>
+  </main>
 </body>
 </html>

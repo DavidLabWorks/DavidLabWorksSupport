@@ -1,0 +1,21 @@
+name: 功能建议 / Feature request
+description: 提出新功能或改进建议。 / Suggest a new feature or an improvement.
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: 项目 / Project
+      options:
+        - 喵阅 / Miao Reader
+        - 纸间 / Leafdesk
+        - 支持网站 / Support website
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: 希望改进什么？ / What would you like to improve?
+      description: 描述使用场景，以及你希望如何完成这件事。 / Describe what you are trying to do and how you would like it to work.
+    validations:
+      required: true

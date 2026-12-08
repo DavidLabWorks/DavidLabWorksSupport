@@ -1,0 +1,16 @@
+.miao-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(.75rem, 4vw, 1.3rem);
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+  color: var(--muted);
+}
+.miao-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.miao-nav a:hover { text-decoration: underline }
+.miao-nav a[aria-current="page"] { color: var(--ink); font-weight: 650 }

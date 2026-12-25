@@ -1,0 +1,21 @@
+.reference { max-width: 54rem; overflow-wrap: anywhere }
+.reference header .brand { color: inherit; font: inherit; text-decoration: none }
+.reference h1 { line-height: 1.18 }
+.reference h2 { margin: 0 0 1rem }
+.reference h3 { margin: 1.45rem 0 .4rem }
+.reference section { border-top: 1px solid var(--line); padding-block: 1.4rem }
+.reference .toc ul { display: flex; flex-wrap: wrap; gap: .55rem 1.25rem; list-style: none; padding: 0 }
+.reference li + li { margin-top: .35rem }
+.reference .toc li { margin: 0 }
+.reference dl { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); margin-block: 1rem }
+.reference dt, .reference dd { border-top: 1px solid var(--line); padding-block: .65rem }
+.reference dt { padding-inline-end: .65rem; font-weight: 650 }
+.reference dd { margin: 0 }
+.reference code { font-size: .92em }
+.reference pre { overflow: auto; padding: 1rem; margin-block: .8rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper) }
+.reference footer { border-top: 1px solid var(--line); padding-block: 1rem }
+@media (max-width: 36rem) {
+  .reference dl { grid-template-columns: minmax(0, 1fr) }
+  .reference dt { padding-bottom: .15rem }
+  .reference dd { padding-top: .15rem; border-top: 0 }
+}

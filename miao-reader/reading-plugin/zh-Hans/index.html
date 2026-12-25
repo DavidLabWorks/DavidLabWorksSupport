@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喵阅阅读插件开发指南</title>
+<meta name="description" content="喵阅阅读插件的五个接口、页面上下文、分页处理和可下载的 JavaScript 示例。">
+<link rel="stylesheet" href="../../../support.css">
+<link rel="stylesheet" href="../reference.css">
+</head>
+<body>
+<main class="reference" id="top">
+<header>
+  <a class="brand" href="../../">喵阅</a>
+  <a href="../en/" lang="en" hreflang="en">English</a>
+</header>
+<h1>阅读插件开发指南</h1>
+<p>阅读插件把当前网站上的书籍信息、章节目录和正文交给喵阅。读者可以从详情页、目录页或章节页进入阅读模式，并将图书加入书架。</p>
+<nav class="toc" aria-label="本文目录">
+  <ul><li><a href="#flow">调用顺序</a></li><li><a href="#api">接口与字段</a></li><li><a href="#context">页面上下文</a></li><li><a href="#example">完整示例</a></li><li><a href="#testing">导入与验证</a></li></ul>
+</nav>
+<section id="flow">
+  <h2>宿主的调用顺序</h2>
+  <ol>
+    <li>导入时，宿主调用 <code>getPluginInfo()</code>，验证版本、适用来源和其余四个方法是否存在。</li>
+    <li>进入阅读模式时，宿主先按来源匹配已启用插件，再调用 <code>detectPage(context)</code>。从正文进入时，宿主还会先调用 <code>getChapterContent(context)</code>，用于确定应打开目录里的哪一章。</li>
+    <li>宿主打开 <code>bookURL</code>（已在该页时复用），把详情页交给 <code>getBookInfo(context)</code>。再按其返回的 <code>catalogURL</code>，把目录首页交给 <code>getCatalogs(context)</code>。</li>
+    <li>详情和目录同页时，使用同一个网址。宿主复用已加载的页面，避免重复请求。读者选中章节时，宿主把该章页面交给 <code>getChapterContent(context)</code>。</li>
+  </ol>
+</section>
+<section id="api">
+  <h2>接口与字段</h2>
+  <p>在一个 UTF-8 <code>.js</code> 文件中声明以下五个顶层函数。可以写 <code>export function</code> 或 <code>export async function</code>。文件直接交给宿主执行，避免模块导入、默认导出和第三方依赖。</p>
+
+  <h3><code>getPluginInfo()</code></h3>
+  <p>同步返回插件信息。导入时没有网页上下文。</p>
+  <dl>
+    <dt><code>schemaVersion</code></dt><dd>整数。接口版本，当前固定为 <code>1</code>。</dd>
+    <dt><code>id</code></dt><dd>非空字符串。插件的稳定标识，例如 <code>example.reading</code>。更新插件时保持一致。</dd>
+    <dt><code>version</code></dt><dd>字符串。插件自己的发布版本，例如 <code>1.0.0</code>。</dd>
+    <dt><code>name</code></dt><dd>非空字符串。导入预览和插件列表显示的名称。</dd>
+    <dt><code>origins</code></dt><dd>非空字符串数组。填写浏览器最终打开的 HTTP(S) 来源，包含协议、主机和非默认端口。省略路径、末尾斜线、默认端口和通配符。带 <code>www</code> 和不带 <code>www</code> 是两个来源。一次阅读流程中的页面导航限于入口的同一个来源。</dd>
+  </dl>
+
+  <h3><code>async detectPage(context)</code></h3>
+  <p>参数是浏览器当前页面。识别出支持的页面时返回对象，无法识别时返回 <code>null</code>。</p>
+  <dl>
+    <dt><code>type</code></dt><dd><code>"details"</code> 表示书籍详情，<code>"catalog"</code> 表示目录（也适用于详情和目录同页），<code>"chapter"</code> 表示章节正文。</dd>
+    <dt><code>bookURL</code></dt><dd>字符串或 <code>null</code>。同源的书籍详情绝对网址。从正文、独立目录或目录续页进入时，填写真正能读取书籍信息的地址。当前页已有书籍信息时可返回当前网址或 <code>null</code>，后者会让宿主直接使用当前页。</dd>
+  </dl>
+
+  <h3><code>async getBookInfo(context)</code></h3>
+  <p>参数是宿主已经准备好的详情页。读取书籍信息后返回对象，无法读取时返回 <code>null</code>。</p>
+  <dl>
+    <dt><code>id</code></dt><dd>非空字符串。同一本书从不同入口进入时必须一致，例如 <code>"414"</code>。</dd>
+    <dt><code>title</code></dt><dd>非空字符串。书架上显示的书名。</dd>
+    <dt><code>author</code></dt><dd>字符串或 <code>null</code>。作者名。</dd>
+    <dt><code>intro</code></dt><dd>字符串或 <code>null</code>。纯文本简介。</dd>
+    <dt><code>coverURL</code></dt><dd>字符串或 <code>null</code>。封面图片的 HTTP(S) 绝对网址。</dd>
+    <dt><code>catalogURL</code></dt><dd>字符串。同源的目录首页绝对网址。同页时返回当前页网址，独立目录则返回实际目录入口。</dd>
+  </dl>
+
+  <h3><code>async getCatalogs(context)</code></h3>
+  <p>参数是目录首页。返回按阅读顺序排列的章节对象数组。插件负责翻目录页并按章节标识去重。没有可用章节时可返回空数组，宿主会提示无法进入阅读模式。</p>
+  <dl>
+    <dt><code>id</code></dt><dd>字符串。一本书内稳定且唯一的章节标识。</dd>
+    <dt><code>title</code></dt><dd>非空字符串。目录中显示的章节名。</dd>
+    <dt><code>url</code></dt><dd>字符串。同源的章节第一页绝对网址。</dd>
+  </dl>
+
+  <h3><code>async getChapterContent(context)</code></h3>
+  <p>参数是当前章节网页，也可能是从浏览器打开的章内续页。需要时先回到该章第一页，再按顺序合并续页。返回一个章节对象，无法识别章节时返回 <code>null</code>。</p>
+  <dl>
+    <dt><code>id</code></dt><dd>字符串。与目录记录对应的章节标识。</dd>
+    <dt><code>url</code></dt><dd>字符串。同源的章节第一页绝对网址，并与目录记录一致。</dd>
+    <dt><code>title</code></dt><dd>字符串。章节标题。</dd>
+    <dt><code>paragraphs</code></dt><dd>非空字符串数组。按阅读顺序返回每段纯文本，去掉空段和导航文字。</dd>
+  </dl>
+</section>
+<section id="context">
+  <h2>页面上下文与分页</h2>
+  <p><code>context</code> 对应一张宿主已加载的网页。插件可以通过它读取页面和访问其他同源页面。</p>
+  <dl>
+    <dt><code>context.url</code></dt><dd><code>URL</code> 对象。网页重定向后的地址，可以读取 <code>pathname</code> 和 <code>origin</code>。</dd>
+    <dt><code>context.resolveURL(href)</code></dt><dd>按当前文档的 <code>baseURI</code> 补全链接。返回 HTTP(S) 绝对网址字符串。传入空值或链接协议不支持时返回 <code>null</code>。格式无效的网址可能抛错，补全后仍需核对来源。</dd>
+    <dt><code>context.runPageScript(fn, args)</code></dt><dd>在网页里执行 <code>fn</code>，返回解析后的 JSON 数据。函数单独在页面环境运行，可以访问 <code>document</code>。通过可选的 <code>args</code> 传入选择器等值，参数和返回值须能序列化为 JSON。</dd>
+    <dt><code>context.openPage(url)</code></dt><dd>在后台加载同源网页并异步返回新的页面上下文。后续 DOM 查询和相对链接补全使用返回的上下文。</dd>
+  </dl>
+  <pre tabindex="0"><code>const href = await context.runPageScript(({ selector }) =&gt;
+  document.querySelector(selector)?.getAttribute("href") ?? null,
+  { selector: "#pages a.gr[href]" }
+);
+const nextURL = context.resolveURL(href);</code></pre>
+  <p>目录翻页先确认目标仍是同一本书。正文翻页再确认章节标识一致，避免把「下一章」误当作续页。页面重复、没有新条目或下一页地址无法确认时，结束循环。后续页面加载失败时，把已经读取的章节或段落直接返回。宿主对导航和执行设有上限，并处理超时、脚本异常和无效数据。</p>
+</section>
+<section id="example">
+  <h2>完整 JavaScript 示例</h2>
+  <p><a href="../example.js" download>下载 example.js</a>。示例包含详情目录同页、目录分页，以及从章内续页打开整章的流程。代码内的英文注释标明每个方法的参数和返回字段。</p>
+  <ul>
+    <li><code>https://example.com/414/</code> 同时提供详情和目录。示例从 <code>.itemtxt h1 a</code> 读取书名，从 <code>#list li a[href]</code> 读取章节链接。</li>
+    <li><code>https://example.com/414/p-2.html</code> 是目录第二页。示例从 <code>#pages a.gr[href]</code> 读取目录翻页地址。</li>
+    <li><code>https://example.com/414/12345.html</code> 与 <code>https://example.com/414/12345-2.html</code> 属于同一章。示例从 <code>.con p</code> 提取正文，并验证续页仍属于这一章。</li>
+  </ul>
+  <p><code>example.com</code> 是占位域名。适配你的网站时，按实际网页修改来源、路径格式和 DOM 选择器。</p>
+</section>
+<section id="testing">
+  <h2>导入与验证</h2>
+  <ol>
+    <li>将代码保存为 UTF-8 的 <code>.js</code> 文件，大小不超过 256 KiB。打开喵阅的「阅读插件」，点「＋」并选择文件。核对预览中的名称和适用网站后再确认导入。文件类型、内容或接口版本有误时，导入面板会显示错误。</li>
+    <li>从详情页和正文页各打开一次阅读模式，确认书名和书架条目一致。从正文入口进入时，确认阅读器定位到当前章节。</li>
+    <li>用确实有多页目录和章内续页的书测试。确认目录最后一页的章节已出现、正文续页按顺序合并，并且停在本章结尾。</li>
+    <li>也可以在「阅读插件 → 更多 → 插件开发指南」输入目标网址，复制用于生成插件的 AI 提示词，再核对生成代码里的链接和选择器。</li>
+  </ol>
+</section>
+<footer><a href="#top">回到顶部</a></footer>
+</main>
+</body>
+</html>

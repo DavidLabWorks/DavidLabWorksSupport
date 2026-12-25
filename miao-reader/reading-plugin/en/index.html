@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiaoReader Reading Plugin Development Guide</title>
+<meta name="description" content="MiaoReader's five reading plugin methods, page context, pagination, and a downloadable JavaScript example.">
+<link rel="stylesheet" href="../../../support.css">
+<link rel="stylesheet" href="../reference.css">
+</head>
+<body>
+<main class="reference" id="top">
+<header>
+  <a class="brand" href="../../en.html">MiaoReader</a>
+  <a href="../zh-Hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
+</header>
+<h1>Reading Plugin Development Guide</h1>
+<p>A reading plugin gives MiaoReader the book details, chapter list, and text from the current website. Readers can enter reading mode from a details, catalog, or chapter page and save the book to their bookshelf.</p>
+<nav class="toc" aria-label="On this page">
+  <ul><li><a href="#flow">Call order</a></li><li><a href="#api">Methods and fields</a></li><li><a href="#context">Page context</a></li><li><a href="#example">Complete example</a></li><li><a href="#testing">Import and verify</a></li></ul>
+</nav>
+<section id="flow">
+  <h2>How MiaoReader calls a plugin</h2>
+  <ol>
+    <li>On import, MiaoReader calls <code>getPluginInfo()</code> to validate the interface version and supported origins. It also checks that the other four methods exist.</li>
+    <li>To enter reading mode, MiaoReader matches the page origin against enabled plugins and calls <code>detectPage(context)</code>. For a chapter page, it also calls <code>getChapterContent(context)</code> first so it can locate the current chapter in the catalog.</li>
+    <li>MiaoReader opens or reuses <code>bookURL</code> and passes the details page to <code>getBookInfo(context)</code>. It then passes the first catalog page at <code>catalogURL</code> to <code>getCatalogs(context)</code>.</li>
+    <li>Use the same URL when one page contains both details and the catalog. MiaoReader reuses the loaded page to save a request. When the reader opens another chapter, MiaoReader passes its page to <code>getChapterContent(context)</code>.</li>
+  </ol>
+</section>
+<section id="api">
+  <h2>Methods and fields</h2>
+  <p>Declare these five top-level functions in one UTF-8 <code>.js</code> file. <code>export function</code> and <code>export async function</code> are optional. Use a standalone file without module imports, default exports, or package dependencies.</p>
+
+  <h3><code>getPluginInfo()</code></h3>
+  <p>Returns plugin metadata synchronously. No page context is available during import.</p>
+  <dl>
+    <dt><code>schemaVersion</code></dt><dd>Integer. Use <code>1</code> for the current interface.</dd>
+    <dt><code>id</code></dt><dd>Nonempty string. Stable plugin identifier such as <code>example.reading</code>. Keep it when releasing updates.</dd>
+    <dt><code>version</code></dt><dd>String. Your plugin release version, such as <code>1.0.0</code>.</dd>
+    <dt><code>name</code></dt><dd>Nonempty string. Display name in the import preview and plugin list.</dd>
+    <dt><code>origins</code></dt><dd>Nonempty array of strings. List the HTTP(S) origins reached by the browser after redirects. Include the scheme, host, and any non-default port. Omit paths, trailing slashes, default ports, and wildcards. Hosts with and without <code>www</code> are distinct origins. Page navigation during a reading session stays on the entry page's origin.</dd>
+  </dl>
+
+  <h3><code>async detectPage(context)</code></h3>
+  <p>Receives the page currently open in the browser. Return an object for a supported page or <code>null</code> for an unrecognized page.</p>
+  <dl>
+    <dt><code>type</code></dt><dd><code>"details"</code> for book details, <code>"catalog"</code> for a catalog or combined details and catalog, and <code>"chapter"</code> for chapter text.</dd>
+    <dt><code>bookURL</code></dt><dd>String or <code>null</code>. Absolute same-origin details URL. Supply the address that contains book metadata when starting on a chapter, a separate catalog, or a later catalog page. If the current page contains the metadata, its URL or <code>null</code> lets MiaoReader use the current page.</dd>
+  </dl>
+
+  <h3><code>async getBookInfo(context)</code></h3>
+  <p>Receives the details page prepared by MiaoReader. Return the book metadata or <code>null</code> if it cannot be read.</p>
+  <dl>
+    <dt><code>id</code></dt><dd>Nonempty string. The same book must have the same ID from every entry page, for example <code>"414"</code>.</dd>
+    <dt><code>title</code></dt><dd>Nonempty string. Title displayed on the bookshelf.</dd>
+    <dt><code>author</code></dt><dd>String or <code>null</code>. Author name.</dd>
+    <dt><code>intro</code></dt><dd>String or <code>null</code>. Plain-text synopsis.</dd>
+    <dt><code>coverURL</code></dt><dd>String or <code>null</code>. Absolute HTTP(S) cover image URL.</dd>
+    <dt><code>catalogURL</code></dt><dd>String. Absolute same-origin URL of the first catalog page. Use the current URL for a combined page or the actual catalog entry point for a separate page.</dd>
+  </dl>
+
+  <h3><code>async getCatalogs(context)</code></h3>
+  <p>Receives the first catalog page. Return an array of chapter objects in reading order. The plugin follows catalog pagination and deduplicates chapters by ID. An empty array tells MiaoReader that there are no chapters available to open.</p>
+  <dl>
+    <dt><code>id</code></dt><dd>String. Stable chapter identifier, unique within the book.</dd>
+    <dt><code>title</code></dt><dd>Nonempty string. Chapter name shown in the catalog.</dd>
+    <dt><code>url</code></dt><dd>String. Absolute same-origin URL of the chapter's first page.</dd>
+  </dl>
+
+  <h3><code>async getChapterContent(context)</code></h3>
+  <p>Receives a chapter page, which may be a continuation page if the reader started in the browser. Return to the first page when needed and merge the remaining pages in order. Return one chapter object or <code>null</code> for an unrecognized chapter.</p>
+  <dl>
+    <dt><code>id</code></dt><dd>String. Chapter identifier matching the catalog entry.</dd>
+    <dt><code>url</code></dt><dd>String. Absolute same-origin URL of the chapter's first page, matching the catalog entry.</dd>
+    <dt><code>title</code></dt><dd>String. Chapter heading.</dd>
+    <dt><code>paragraphs</code></dt><dd>Nonempty array of plain-text paragraph strings in reading order. Omit blank paragraphs and navigation labels.</dd>
+  </dl>
+</section>
+<section id="context">
+  <h2>Page context and pagination</h2>
+  <p><code>context</code> represents a page already loaded by MiaoReader. Use it to read the DOM and navigate to another page on the same origin.</p>
+  <dl>
+    <dt><code>context.url</code></dt><dd>A <code>URL</code> object containing the final address after redirects. Read properties such as <code>pathname</code> and <code>origin</code>.</dd>
+    <dt><code>context.resolveURL(href)</code></dt><dd>Resolves a link against the document's <code>baseURI</code> and returns an absolute HTTP(S) URL string. Returns <code>null</code> for an empty value or unsupported scheme. Malformed URLs can throw. Verify the resolved origin before navigation.</dd>
+    <dt><code>context.runPageScript(fn, args)</code></dt><dd>Runs <code>fn</code> in the loaded page and returns the decoded JSON result. The function runs separately and can read <code>document</code>. Pass selectors or other values through optional <code>args</code>. Arguments and results must be JSON-serializable.</dd>
+    <dt><code>context.openPage(url)</code></dt><dd>Loads a same-origin page in the background and asynchronously returns a new context. Use that context for subsequent DOM queries and relative links.</dd>
+  </dl>
+  <pre tabindex="0"><code>const href = await context.runPageScript(({ selector }) =&gt;
+  document.querySelector(selector)?.getAttribute("href") ?? null,
+  { selector: "#pages a.gr[href]" }
+);
+const nextURL = context.resolveURL(href);</code></pre>
+  <p>When following catalog links, check that each destination still belongs to the same book. Within a chapter, also check the chapter ID so the next chapter stays separate. Stop when a page repeats, adds nothing, or has no verified continuation. If a continuation fails to load, return the chapters or paragraphs you already collected. MiaoReader limits navigation and execution and handles timeouts, script errors, and invalid data.</p>
+</section>
+<section id="example">
+  <h2>Complete JavaScript example</h2>
+  <p><a href="../example.js" download>Download example.js</a>. The example implements a combined details and catalog page, catalog pagination, and opening a full chapter from a continuation page. Each method documents its arguments and return fields.</p>
+  <ul>
+    <li><code>https://example.com/414/</code> contains book details and the catalog. The example reads the title from <code>.itemtxt h1 a</code> and chapter links from <code>#list li a[href]</code>.</li>
+    <li><code>https://example.com/414/p-2.html</code> is the second catalog page. The example reads the continuation link from <code>#pages a.gr[href]</code>.</li>
+    <li><code>https://example.com/414/12345.html</code> and <code>https://example.com/414/12345-2.html</code> belong to the same chapter. The example extracts the text from <code>.con p</code> and verifies that the continuation belongs to that chapter.</li>
+  </ul>
+  <p><code>example.com</code> is a placeholder. When adapting this file, use your site's actual origin, URL patterns, and DOM selectors.</p>
+</section>
+<section id="testing">
+  <h2>Import and verify</h2>
+  <ol>
+    <li>Save the script as a UTF-8 <code>.js</code> file up to 256 KiB. In MiaoReader, open Reading Plugins, tap <strong>+</strong>, and select the file. Check the plugin name and supported sites in the preview, then confirm. The import sheet displays errors for unsupported file types, content, or interface versions.</li>
+    <li>Open reading mode from the details page and from a chapter page. Check that both entries identify the same book and that the chapter entry opens the expected chapter.</li>
+    <li>Test with a book that has both a paginated catalog and a multi-page chapter. Check that the last catalog page appears, that paragraphs appear in order, and that the chapter ends before the next one begins.</li>
+    <li>To generate a starting point with AI, open <strong>Reading Plugins → More → Plugin Development Guide</strong>, enter a URL, and copy the prompt. Verify the generated links and selectors against the site.</li>
+  </ol>
+</section>
+<footer><a href="#top">Back to top</a></footer>
+</main>
+</body>
+</html>

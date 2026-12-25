@@ -12,7 +12,7 @@ export function getPluginInfo() {
     schemaVersion: 1,
     id: "example.reading",
     version: "1.0.0",
-    name: "Example Reading Plugin",
+    name: "Example Website Plugin",
     origins: ["https://example.com"]
   };
 }

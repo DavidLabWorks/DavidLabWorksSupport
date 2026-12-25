@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MiaoReader Reading Plugin Development Guide</title>
-<meta name="description" content="MiaoReader's five reading plugin methods, page context, pagination, and a downloadable JavaScript example.">
+<title>MiaoReader Website Plugin Development Guide</title>
+<meta name="description" content="MiaoReader's five website plugin methods, page context, pagination, and a downloadable JavaScript example.">
 <link rel="stylesheet" href="../../../support.css">
 <link rel="stylesheet" href="../reference.css?v=2">
 <script type="module" src="../reference.js"></script>
@@ -15,8 +15,8 @@
   <a class="brand" href="../../en.html">MiaoReader</a>
   <a href="../zh-Hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
 </header>
-<h1>Reading Plugin Development Guide</h1>
-<p>A reading plugin gives MiaoReader the book details, chapter list, and text from the current website. Readers can enter reading mode from a details, catalog, or chapter page and save the book to their bookshelf.</p>
+<h1>Website Plugin Development Guide</h1>
+<p>A website plugin gives MiaoReader the book details, chapter list, and text from the current website. Readers can enter reading mode from a details, catalog, or chapter page and save the book to their bookshelf.</p>
 <nav class="toc" aria-label="On this page">
   <ul><li><a href="#flow">Call order</a></li><li><a href="#api">Methods and fields</a></li><li><a href="#context">Page context</a></li><li><a href="#example">Complete example</a></li><li><a href="#prompt">AI Prompt</a></li><li><a href="#testing">Import and verify</a></li></ul>
 </nav>
@@ -117,9 +117,9 @@ const nextURL = context.resolveURL(href);</code></pre>
   <button type="button" data-copy="#ai-prompt code" data-status="#prompt-status" data-copied="Copied" data-select="Text selected. Use your device’s copy command.">Copy AI Prompt</button>
   <span id="prompt-status" role="status"></span>
   </div>
-  <pre id="ai-prompt" class="copy-block prompt-block" tabindex="0" aria-label="Full AI prompt"><code>Generate a web reading plugin for MiaoReader. Starting page: {{BOOK_URL}}
+  <pre id="ai-prompt" class="copy-block prompt-block" tabindex="0" aria-label="Full AI prompt"><code>Generate a website plugin for MiaoReader. Starting page: {{BOOK_URL}}
 
-Before writing code, read the MiaoReader Reading Plugin Development Guide (https://davidlabworks.github.io/DavidLabWorksSupport/miao-reader/reading-plugin/en/), especially “How MiaoReader calls a plugin,” “Methods and fields,” and “Page context and pagination.” Treat the guide as the API contract and verify all five signatures, return fields, same-origin requirements, and pagination behavior. If you cannot open the guide, ask me to paste the relevant sections.
+Before writing code, read the MiaoReader Website Plugin Development Guide (https://davidlabworks.github.io/DavidLabWorksSupport/miao-reader/reading-plugin/en/), especially “How MiaoReader calls a plugin,” “Methods and fields,” and “Page context and pagination.” Treat the guide as the API contract and verify all five signatures, return fields, same-origin requirements, and pagination behavior. If you cannot open the guide, ask me to paste the relevant sections.
 
 After reading the guide, read the complete example.js (https://davidlabworks.github.io/DavidLabWorksSupport/miao-reader/reading-plugin/example.js). Use its method signatures, return fields, host context, and pagination structure as a reference. Replace the placeholder example.com, URL patterns, and DOM selectors with values verified on the target site. If you cannot open the example link, ask me to paste its source.
 
@@ -140,10 +140,10 @@ Keep the same book ID whether the reader starts on the details page, a later cat
 <section id="testing">
   <h2>Import and verify</h2>
   <ol>
-    <li>If the script appears in a chat code block, use the block’s Copy button or select only the JavaScript inside the block. Save the source as a UTF-8 <code>.js</code> file up to 256 KiB. In MiaoReader, open Reading Plugins, tap <strong>+</strong>, and select the file. Check the plugin name and supported sites in the preview, then confirm. The import sheet displays errors for unsupported file types, content, or interface versions.</li>
+    <li>If the script appears in a chat code block, use the block’s Copy button or select only the JavaScript inside the block. Save the source as a UTF-8 <code>.js</code> file up to 256 KiB. In MiaoReader, open <strong>Website Plugins → More → Import from File</strong> and select the file. Check the plugin name and supported sites in the preview, then confirm. The import sheet displays errors for unsupported file types, content, or interface versions.</li>
     <li>Open reading mode from the details page and from a chapter page. Check that both entries identify the same book and that the chapter entry opens the expected chapter.</li>
     <li>Test with a book that has both a paginated catalog and a multi-page chapter. Check that the last catalog page appears, that paragraphs appear in order, and that the chapter ends before the next one begins.</li>
-    <li>To generate a starting point with AI, open <strong>Reading Plugins → More → Plugin Development Guide</strong>, enter a URL, and copy the prompt. Verify the generated links and selectors against the site.</li>
+    <li>To generate a starting point with AI, open <strong>Website Plugins → More → Website Plugin Development Guide</strong>, enter a URL, and copy the prompt. Verify the generated links and selectors against the site.</li>
   </ol>
 </section>
 <footer><a href="#top">Back to top</a></footer>

@@ -19,3 +19,20 @@
   .reference dt { padding-bottom: .15rem }
   .reference dd { padding-top: .15rem; border-top: 0 }
 }
+
+.reference h1 { margin-block: 1rem .65rem }
+.reference .copy-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; margin-top: .85rem }
+.reference button, .reference input {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: .5rem .75rem;
+}
+.reference button:enabled { cursor: pointer }
+.reference button:disabled { opacity: .6 }
+.reference .copy-actions span { color: var(--muted) }
+.reference input { display: block; width: 100%; max-width: 36rem; margin-top: .3rem }
+.reference .copy-block { max-height: 34rem }
+.reference .prompt-block { white-space: pre-wrap }
